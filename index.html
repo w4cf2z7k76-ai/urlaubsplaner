@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Mein Urlaubsplaner</title>
+<meta name="description" content="Urlaubstage automatisch auf Feiertage und Brückentage verteilen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Urlaub"><meta name="theme-color" content="#8fe6e3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0c4650" media="(prefers-color-scheme:dark)">
+<style>
+@font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff6e2,#08262b);--card:light-dark(#fff,#0f373d);--ink:light-dark(#06302f,#e8fbf8);--mut:light-dark(#4d6867,#a3cbc9);--sky:light-dark(#8fe6e3,#0c4650);--sky2:light-dark(#d8f7ee,#1c6a70);--sea:light-dark(#12b5b5,#0a6a70);--sea2:light-dark(#0a93a0,#07505a);--sand:light-dark(#ffe6ae,#8c7650);--sand2:light-dark(#fbd48a,#6d5b3d);--lane:light-dark(#d3f0ec,#1a5057);--line:light-dark(#efe2c6,#1f4d53);--sun:#ffd83d;--pink:light-dark(#d81b60,#ff5c93);--onpink:light-dark(#fff,#31000f);--btn:light-dark(#06302f,#e8fbf8);--onbtn:light-dark(#fff,#06302f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h2{font-size:32px;line-height:1.1;font-weight:800}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.v{max-width:760px;margin:auto;padding:22px 16px}.v>h2{margin:4px 0 16px}
+.c{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px}
+.b{min-height:46px;padding:8px 18px;border:0;border-radius:23px;background:var(--lane);font-weight:500}.b.f{background:var(--btn);color:var(--onbtn)}.b.p{background:var(--pink);color:var(--onpink);font-weight:700}
+input:not([type=checkbox]),select{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--bg);-webkit-appearance:none;appearance:none}
+select{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2310908f' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center!important;padding-right:40px!important}
+label{display:block;font-size:14px;font-weight:500}label>input:not([type=checkbox]),label>select{margin-top:5px;font-size:16px;font-weight:400}
+.mut{color:var(--mut);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#bar{position:sticky;top:0;z-index:2;background:var(--sky);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}#bar div{max-width:728px;margin:auto;display:flex;justify-content:space-between;align-items:center}#bar b{font-size:22px;font-weight:800}#bar button{width:46px;height:46px;border:0;border-radius:50%;background:var(--card);font-size:26px;line-height:1}
+</style>
+<div id="bar"><div><button id="prev" aria-label="Vorheriges Jahr">‹</button><b id="year"></b><button id="next" aria-label="Nächstes Jahr">›</button></div></div>
+<style>
+#hero{position:relative;background:var(--sky);height:372px;overflow:hidden}#hero svg{position:absolute;inset:0;width:100%;height:100%}
+#hero div{position:relative;max-width:760px;margin:auto;padding:6px 20px}#head{font-size:30px;line-height:1;font-weight:800}#head b{display:block;font-size:104px;line-height:.95;letter-spacing:-4px;font-weight:900}#head span{display:block;font-size:17px;font-weight:500;margin-top:8px}
+#t0 .v{padding-top:0;margin-top:-34px;position:relative}
+#go{display:flex;justify-content:space-between;align-items:center;gap:14px}#go b{display:block;font-size:20px;line-height:1.25}#cd{flex:none;min-width:84px;text-align:center;background:var(--sun);color:#06302f;border-radius:18px;padding:10px;font-size:13px;line-height:1.2}#cd b{font-size:32px;line-height:1;font-weight:800}
+.ln{display:grid;grid-template-columns:38px repeat(31,1fr);align-items:center;width:100%;height:26px;border:0;background:none;padding:0;text-align:left;font-size:13px;font-weight:500}
+.ln i{height:16px}.ln .we{background:var(--lane)}.ln .h{background:var(--ink)}.ln .a{background:var(--sun)}.ln .m{background:var(--pink)}.ln .l{border-radius:8px 0 0 8px}.ln .r{border-radius:0 8px 8px 0}.ln .l.r{border-radius:8px}
+.key{gap:4px 16px;margin-top:12px;font-size:14px}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:5px}
+</style>
+<main id="t0"><div id="hero">
+<svg viewBox="0 0 390 372" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea2)"/><stop offset="1" stop-color="var(--sea)"/></linearGradient><clipPath id="cp"><path d="M214 205C222 146 270 118 316 130C358 141 382 178 378 222Q356 205 337 216Q318 200 296 211Q275 196 254 208Q234 194 214 205Z"/></clipPath></defs>
+<path fill="url(#gs)" d="M-600 0H990V220H-600Z"/><circle cx="318" cy="66" r="36" fill="#ffd83d"/>
+<path fill="url(#gw)" d="M-600 196H990V330H-600Z"/>
+<g fill="none" stroke="var(--sky2)" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M24 216q12-7 24 0t24 0M128 226q10-6 20 0t20 0M52 240q9-5 18 0t18 0"/></g>
+<g><path d="M96 208L98 168Q124 182 126 204Z" fill="var(--card)"/><path d="M92 207L93 176Q78 190 74 205Z" fill="var(--pink)"/><path d="M66 210H134Q128 222 114 222H84Q71 221 66 210Z" fill="var(--ink)"/></g>
+<path fill="var(--sky2)" d="M-600 262Q-300 270 0 268Q80 262 150 272T300 254T990 246V300H-600Z"/>
+<path fill="var(--sand)" d="M-600 272Q-300 280 0 278Q80 272 150 282T300 264T990 256V372H-600Z"/>
+<path fill="var(--sand2)" d="M-600 340Q-100 322 120 334T990 316V372H-600Z"/>
+<ellipse cx="262" cy="322" rx="92" ry="11" fill="var(--sand2)"/>
+<path d="M298 166L278 318" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+<g clip-path="url(#cp)"><path fill="#fff" d="M200 100H390V240H200Z"/><path fill="#ff3d7a" d="M304 126C262 130 226 160 210 210L254 214Q268 160 304 126ZM304 126Q290 168 296 216L337 220Q334 160 304 126ZM304 126C350 134 380 170 382 230L372 226Q352 156 304 126Z"/><path fill="#06302f" opacity=".13" d="M214 214Q300 176 384 226V240H200Z"/></g>
+<circle cx="305" cy="126" r="5" fill="var(--ink)"/>
+<path d="M150 318L232 306L250 326L160 340Z" fill="#ffd83d"/><path d="M166 315.600L178 337.200M184 313L197 334.300M202 310.400L216 331.400" stroke="#fff" stroke-width="5"/>
+<g transform="translate(118 312)"><circle r="17" fill="#fff"/><path d="M0 0L-17 -2A17 17 0 0 1 -6 -16ZM0 0L8 -15A17 17 0 0 1 17 1ZM0 0L10 14A17 17 0 0 1 -8 15Z" fill="#ff3d7a"/><path d="M15 -8A17 17 0 0 1 -12 12Q8 12 15 -8" fill="#06302f" opacity=".13"/></g>
+</svg><div><h1 id="head"></h1></div></div>
+<div class="v"><div class="c" id="go"><div><span class="mut" id="nl"></span><b id="nt"></b><span class="mut" id="ns"></span></div><div id="cd"></div></div>
+<div class="c"><p id="sub"></p><button class="b p" id="cta" data-new style="margin-top:12px;width:100%">Sommerurlaub eintragen</button></div>
+<div class="c"><h3 style="font-size:20px;margin-bottom:8px">Dein Jahr</h3><div id="lanes"></div>
+<div class="row key"><span><i style="background:var(--pink)"></i>Fest eingetragen</span><span><i style="background:var(--sun)"></i>Vorschlag</span><span><i style="background:var(--ink)"></i>Feiertag</span><span><i style="background:var(--lane)"></i>Wochenende</span></div></div></div></main>
+<style>
+#st{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:23px;margin-bottom:14px}#st button{min-height:46px;border:0;background:none;border-radius:23px;font-weight:500}#st [aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
+#list{list-style:none;margin:0;padding:0}#list li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px 16px}
+.n{align-self:start;text-align:center;border-radius:18px;padding:10px 4px;background:var(--sun);color:#06302f;font-size:13px;line-height:1.2}.n b{display:block;font-size:34px;line-height:1.05;font-weight:800}.n.m{background:var(--pink);color:var(--onpink)}.n.x{background:var(--lane);color:var(--ink)}
+#list h3{font-size:18px;line-height:1.3}#list .row{margin-top:10px;grid-column:1/-1}#list .b{flex:1}
+</style>
+<main id="t1" class="v" hidden><h2>So nimmst du frei</h2>
+<div id="st" role="group" aria-label="Planungsart"><button data-s="kurz">Kurze</button><button data-s="mix">Ausgewogen</button><button data-s="lang">Lange</button></div>
+<ol id="list"></ol><p class="mut" id="left"></p>
+<div class="row" style="margin-top:14px"><button class="b f" id="ics" hidden>In Handy-Kalender</button><button class="b" id="copy">Plan kopieren</button></div></main>
+<style>
+#cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.mo{scroll-margin-top:80px;margin:0;padding:16px 12px}.mo h3{font-size:20px;margin:0 6px 6px}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px}.g span{text-align:center;font-size:13px;color:var(--mut)}
+.g button{height:44px;border:0;background:none;padding:0}.g .we{color:var(--mut)}.g .h{background:var(--ink);color:var(--card);font-weight:700;border-radius:14px}.g .a{background:var(--sun);color:#06302f;font-weight:700}.g .m{background:var(--pink);color:var(--onpink);font-weight:700}.g .l{border-radius:14px 0 0 14px}.g .r{border-radius:0 14px 14px 0}.g .l.r{border-radius:14px}.g .x{text-decoration:line-through;color:var(--mut)}.g .t{box-shadow:inset 0 0 0 2px var(--ink);border-radius:14px}.g .sel{outline:3px solid var(--ink);outline-offset:-3px;border-radius:14px}
+.hol{list-style:none;padding:0;margin:8px 6px 0;font-size:14px;color:var(--mut)}
+</style>
+<main id="t2" class="v" hidden><h2>Kalender</h2><p class="mut" style="margin-bottom:14px">Tippe auf den ersten und dann auf den letzten Tag, um einen Zeitraum einzutragen.</p><div id="cal"></div></main>
+<style>
+#set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}#wd{display:flex;gap:5px;margin-top:5px}#wd button{flex:1;padding:0;border-radius:14px}#wd [aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;flex:none}
+</style>
+<main id="t3" class="v" hidden><h2>Einstellungen</h2><div id="set" class="c">
+<label>Bundesland<select id="s-land"></select></label>
+<label>Urlaubstage pro Jahr<input type="number" inputmode="numeric" id="s-days" min="0" max="60"></label>
+<label><span id="cl"></span><input type="number" inputmode="decimal" id="s-carry" min="0" max="40" step="0.5"></label>
+<label>Reserve, solange kein Sommerurlaub eingetragen ist<input type="number" inputmode="numeric" id="s-res" min="0" max="30"></label>
+<label>24. und 31. Dezember kosten je<select id="s-xmas"><option value="2">1 Urlaubstag</option><option value="1">einen halben Urlaubstag</option><option value="0">nichts, ist frei</option></select></label>
+<div><span style="font-size:14px;font-weight:500">Deine Arbeitstage</span><div id="wd"></div></div>
+<label class="ck" id="rl"><input type="checkbox" id="s-reg"><span id="rt"></span></label></div>
+<p class="mut" id="store">Einträge werden gespeichert.</p></main>
+<style>
+nav{position:fixed;z-index:3;left:0;right:0;bottom:0;background:var(--card);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgb(6 48 47/.12)}nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+nav button{border:0;background:none;min-height:56px;padding:4px 0;font-size:13px;font-weight:500;color:var(--mut)}nav svg{display:block;margin:0 auto 2px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:var(--pink);font-weight:700}
+nav .plus{width:60px;height:60px;margin:-26px auto 0;border-radius:50%;background:var(--pink);color:var(--onpink);padding:0}nav .plus svg{margin:auto;width:30px;height:30px;stroke-width:2.6}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0}dialog::backdrop{background:rgb(3 30 32/.6)}dialog>div{padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px))}dialog[open]{animation:up .25s ease-out}@keyframes up{from{transform:translateY(60%)}}@media(min-width:700px){dialog{margin:auto;border-radius:28px}}
+#form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}#form .w{grid-column:1/-1}#info{min-height:24px;font-weight:500}
+#toast{position:fixed;z-index:4;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;padding:8px 12px 8px 20px;border-radius:22px;background:var(--btn);color:var(--onbtn);display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}#toast button{border:0;background:none;font-weight:700;min-height:44px;text-decoration:underline}
+</style>
+<nav aria-label="Ansichten"><div>
+<button data-tab="0"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 18 0ZM12 2v17a2.500 2.500 0 0 0 5 0"/></svg>Start</button>
+<button data-tab="1"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>Plan</button>
+<button class="plus" data-new aria-label="Urlaub eintragen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button data-tab="2"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5"/></svg>Kalender</button>
+<button data-tab="3"><svg viewBox="0 0 24 24"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Optionen</button></div></nav>
+<dialog id="entry" aria-labelledby="et"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="et" style="font-size:26px">Urlaub eintragen</h2><button class="b" id="x">Schließen</button></div>
+<form id="form"><label>Erster Tag<input type="date" id="f-from" required></label><label>Letzter Tag<input type="date" id="f-to" required></label>
+<label class="w">Art<select id="f-kind"><option value="u">Urlaub</option><option value="x">Da geht kein Urlaub</option><option value="f">Frei ohne Urlaubstag</option></select></label>
+<label class="w">Name (freiwillig)<input id="f-name" maxlength="40" placeholder="z. B. Sommerurlaub"></label>
+<p id="info" class="w" role="status"></p><button class="b p w" id="save"></button></form></div></dialog>
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+<script>
+/*CORE*/
+const MN='Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split(' '),WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const D=(y,m,d)=>Date.UTC(y,m-1,d)/864e5,U=n=>new Date(n*864e5),wd=n=>((n+3)%7+7)%7,iso=n=>U(n).toISOString().slice(0,10),un=s=>{const[a,b,c]=s.split('-').map(Number);return D(a,b,c)};
+const LAND={BW:'Baden-Württemberg',BY:'Bayern',BE:'Berlin',BB:'Brandenburg',HB:'Bremen',HH:'Hamburg',HE:'Hessen',MV:'Mecklenburg-Vorpommern',NI:'Niedersachsen',NW:'Nordrhein-Westfalen',RP:'Rheinland-Pfalz',SL:'Saarland',SN:'Sachsen',ST:'Sachsen-Anhalt',SH:'Schleswig-Holstein',TH:'Thüringen'};
+const REG={BY:'Mariä Himmelfahrt (15.8.) ist bei mir frei',SN:'Fronleichnam ist bei mir frei',TH:'Fronleichnam ist bei mir frei'};
+function easter(y){const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,g=(8*b+13)/25|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+19*l)/433|0,n=(h+l-7*m+90)/25|0;return D(y,n,(h+l-7*m+33*n+19)%32)}
+function holidays(y,L,reg){const e=easter(y),H=new Map(),q=s=>s.split(' ').includes(L),p=(n,t)=>H.set(n,H.has(n)?H.get(n)+' / '+t:t);
+p(D(y,1,1),'Neujahr');p(e-2,'Karfreitag');p(e+1,'Ostermontag');p(D(y,5,1),'Tag der Arbeit');p(e+39,'Christi Himmelfahrt');p(e+50,'Pfingstmontag');p(D(y,10,3),'Tag der Deutschen Einheit');p(D(y,12,25),'1. Weihnachtstag');p(D(y,12,26),'2. Weihnachtstag');
+if(q('BW BY ST'))p(D(y,1,6),'Heilige Drei Könige');if(q('BE MV'))p(D(y,3,8),'Frauentag');if(L=='BB'){p(e,'Ostersonntag');p(e+49,'Pfingstsonntag')}
+if(q('BW BY HE NW RP SL')||q('SN TH')&&reg)p(e+60,'Fronleichnam');if(L=='SL'||L=='BY'&&reg)p(D(y,8,15),'Mariä Himmelfahrt');if(L=='TH')p(D(y,9,20),'Weltkindertag');
+if(q('BB HB HH MV NI SN ST SH TH'))p(D(y,10,31),'Reformationstag');if(q('BW BY NW RP SL'))p(D(y,11,1),'Allerheiligen');
+if(L=='SN'){const x=D(y,11,22);p(x-((wd(x)-2+7)%7),'Buß- und Bettag')}
+if(L=='BE'&&y==2028)p(D(y,6,17),'75. Jahrestag des 17. Juni 1953');return H}
+const STY={kurz:{min:4,max:10,p:1},mix:{min:4,max:16,p:1.3},lang:{min:9,max:16,p:1.6}};
+/* Kosten in halben Tagen. Sucht die beste Verteilung aller Resttage über das ganze Jahr (dynamische Programmierung). */
+function plan(y,S,E,today){
+ const A=D(y,1,1),Z=D(y,12,31),O=A-12,N=Z-A+25,H=new Map([...holidays(y-1,S.land,S.reg),...holidays(y,S.land,S.reg),...holidays(y+1,S.land,S.reg)]);
+ const cost=new Int16Array(N),man=new Uint8Array(N),blk=new Uint8Array(N);
+ for(let i=0;i<N;i++){const n=O+i,t=U(n);cost[i]=!S.wd[wd(n)]||H.has(n)?0:t.getUTCMonth()==11&&[24,31].includes(t.getUTCDate())?+S.xmas:2}
+ const rng=(e,f)=>{for(let n=Math.max(un(e.from),O);n<=Math.min(un(e.to),O+N-1);n++)f(n-O)};
+ E.forEach(e=>e.kind=='f'&&rng(e,i=>cost[i]=0));E.forEach(e=>{if(e.kind=='u')rng(e,i=>man[i]=1);if(e.kind=='x')rng(e,i=>blk[i]=1)});
+ let used=0;for(let i=0;i<N;i++)if(man[i]&&O+i>=A&&O+i<=Z)used+=cost[i];
+ for(let i=1;i<N;i++)if(!cost[i]&&man[i-1])man[i]=1;for(let i=N-2;i>=0;i--)if(!cost[i]&&man[i+1])man[i]=1;
+ const summer=E.some(e=>e.kind=='u'&&e.to>=y+'-06-01'&&e.from<=y+'-09-30'),total=Math.round((+S.days+(+S.carry[y]||0))*2),rest=total-used,res=summer?0:Math.min(Math.max(rest,0),S.res*2),B=Math.max(0,rest-res);
+ const no=i=>cost[i]>0&&(blk[i]||O+i<A||O+i>Z||O+i<today),st=STY[S.style],G=28,W=G+1,Q=B+1;
+ const nx=new Int16Array(N+1).fill(999);for(let i=N-1;i>=0;i--)nx[i]=man[i]?0:nx[i+1]+1;
+ const F=new Float64Array((N+1)*Q*W),C=new Int16Array((N+1)*Q*W),fac=d=>.8+.2*Math.min(d,G)/G;
+ for(let i=N-1;i>=0;i--){const op=[];
+  if(!man[i]&&(i==0||cost[i-1]>0&&!man[i-1])){let c=0;for(let e=i;e<N&&e-i<st.max;e++){if(man[e]||no(e))break;c+=cost[e];if(c>B)break;
+   if(c&&e-i+1>=st.min&&(e==N-1||cost[e+1]>0)&&nx[e+1]>=4){const m=U(O+i).getUTCMonth();op.push([e,c,(e-i+1)**st.p*(m>3&&m<10?1.02:1)*fac(nx[e+1])])}}}
+  for(let b=0;b<Q;b++)for(let d=0;d<W;d++){const k=(i*Q+b)*W+d;let v=F[((i+1)*Q+b)*W+(man[i]?0:Math.min(d+1,G))],w=0;
+   if(d>=4)for(const[e,c,x]of op)if(c<=b){const t=x*fac(d)+F[((e+1)*Q+b-c)*W];if(t>v+1e-9){v=t;w=e+1}}
+   F[k]=v;C[k]=w}}
+ const auto=[];let i=0,b=B,d=G;while(i<N){const w=C[(i*Q+b)*W+d];if(w){let c=0;for(let j=i;j<w;j++)c+=cost[j];auto.push({s:O+i,e:O+w-1,c});b-=c;i=w;d=0}else{d=man[i]?0:Math.min(d+1,G);i++}}
+ const runs=[];for(let j=0;j<N;j++)if(man[j]){if(j&&man[j-1])runs.at(-1).e=O+j;else runs.push({s:O+j,e:O+j})}
+ return{A,Z,O,N,H,cost,man,blk,used,total,rest,res,left:b,auto,runs}}
+/*END*/
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),now=()=>{const t=new Date;return D(t.getFullYear(),t.getMonth()+1,t.getDate())};
+const hf=n=>(n/2).toLocaleString('de-DE'),tg=n=>hf(n)+(n==2?' Urlaubstag':' Urlaubstage'),dt=(n,w=1)=>(w?WD[wd(n)]+' ':'')+U(n).getUTCDate()+'.'+(U(n).getUTCMonth()+1)+'.',span=(a,b)=>a==b?dt(a):dt(a)+' bis '+dt(b);
+const DEF={land:'NW',days:30,carry:{},res:10,xmas:2,wd:[1,1,1,1,1,0,0],style:'mix',reg:null},KEY='urlaubsplaner1';
+let S={...DEF},E={},P,Y=new Date().getFullYear()+(new Date().getMonth()>8?1:0),sel=null,db=null;
+try{const c=JSON.parse(localStorage[KEY]);S={...DEF,...c.S};E=c.E||{}}catch{}
+const cache=()=>{try{localStorage[KEY]=JSON.stringify({S,E})}catch{}};
+const say=t=>$('store').textContent=t;
+const ready=(async()=>{try{db=await window.claude?.use?.('db')||null}catch{}
+ if(!db){say('Einträge werden nur auf diesem Gerät gespeichert.');return}
+ const bad=()=>say('Gespeicherte Einträge konnten nicht geladen werden. Bitte die Seite neu öffnen.');
+ db.collection('entries').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;E={};s.docs.forEach(d=>{const v=d.data();if(/^\d{4}-\d\d-\d\d$/.test(v.from)&&/^\d{4}-\d\d-\d\d$/.test(v.to))E[d.id]=v});cache();draw()},bad);
+ db.doc('settings/main').onSnapshot(s=>{if(s.exists){S={...DEF,...s.data()};S.carry={...S.carry};S.wd=[...S.wd];cache();draw()}},bad);
+ say('Einträge werden in deinem Claude-Konto gespeichert und sind auf jedem Gerät da, auf dem du angemeldet bist.')})();
+let ch=Promise.resolve();const wr=f=>{cache();draw();ch=ch.then(()=>ready).then(()=>db&&f(db)).catch(()=>say('Die letzte Änderung konnte nicht gespeichert werden.'))};
+const put=(id,v)=>{E[id]=v;wr(d=>d.doc('entries/'+id).set(v))},del=id=>{delete E[id];wr(d=>d.doc('entries/'+id).delete())},sets=()=>{const v=JSON.parse(JSON.stringify(S));wr(d=>d.doc('settings/main').set(v))};
+const nid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tm;const toast=(t,undo)=>{const o=$('toast');o.children[0].textContent=t;o.children[1].hidden=!undo;o.children[1].onclick=()=>{undo();o.hidden=true};o.hidden=false;clearTimeout(tm);tm=setTimeout(()=>o.hidden=true,7000)};
+const ents=()=>Object.entries(E).map(([id,v])=>({id,...v}));
+function cls(n){const i=n-P.O;return P.man[i]?'m':P.auto.some(a=>n>=a.s&&n<=a.e)?'a':P.H.has(n)?'h':!P.cost[i]?'we':P.blk[i]?'x':''}
+const days=m=>D(m==12?Y+1:Y,m==12?1:m+1,1)-D(Y,m,1);
+function need(s,e){let a=0,z=0,c=0;for(let n=Math.max(s,P.A);n<=Math.min(e,P.Z);n++){const k=P.cost[n-P.O];if(k){a=a||n;z=n;c+=k}}return{a,z,c}}
+const hol=(s,e)=>[...P.H].filter(([n])=>n>=s&&n<=e&&S.wd[wd(n)]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const names=a=>a.length>1?a.slice(0,-1).join(', ')+' und '+a.at(-1):a[0];
+let tab=0;const show=k=>{tab=+k;for(let i=0;i<4;i++)$('t'+i).hidden=i!=tab;document.querySelectorAll('nav [data-tab]').forEach(b=>b.dataset.tab==tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
+const open=()=>{$('toast').hidden=true;btn();info();if(!$('entry').open)$('entry').showModal()},ed=(n,c,a,z)=>c!='a'&&c!='m'?c:c+(n==a||cls(n-1)!=c?' l':'')+(n==z||cls(n+1)!=c?' r':'');
+function draw(){
+ const T=now(),reg=S.reg??S.land=='BY';P=plan(Y,{...S,reg},ents(),T);
+ const free=[...P.runs,...P.auto].reduce((s,r)=>s+r.e-r.s+1,0),pland=P.used+P.auto.reduce((s,a)=>s+a.c,0);
+ $('year').textContent=Y;$('head').innerHTML=`<b>${free}</b>Tage frei<span>aus ${hf(pland)} Urlaubstag${pland==2?'':'en'}</span>`;
+ const nx=[...P.runs,...P.auto.map(a=>({...a,v:1}))].filter(r=>r.e>=T).sort((a,b)=>a.s-b.s)[0];$('go').hidden=!nx;if(nx){const w=nx.s-T;$('nl').textContent=nx.v?'Nächster freier Block (Vorschlag)':'Nächster Urlaub';$('nt').textContent=span(nx.s,nx.e);$('ns').textContent=(nx.e-nx.s+1)+' Tage frei';$('cd').innerHTML=w>0?`noch<b>${w}</b>${w==1?'Tag':'Tage'}`:'<b>Jetzt</b>frei'}
+
+ $('sub').textContent=P.rest<0?`Achtung: Du hast ${tg(-P.rest)} mehr eingetragen, als du hast.`:P.res?`${tg(P.res)} sind noch für deinen Sommerurlaub reserviert. Trag ihn ein, dann wird alles neu berechnet.`:'Dein eingetragener Urlaub ist eingerechnet, der Rest liegt auf den besten Tagen.';
+ $('cta').textContent=P.res?'Sommerurlaub eintragen':'Weiteren Urlaub eintragen';
+ $('lanes').innerHTML=MN.map((m,k)=>{const f=D(Y,k+1,1);let h='';for(let d=0;d<days(k+1);d++)h+=`<i class="${ed(f+d,cls(f+d),f,f+days(k+1)-1)}"></i>`;return`<button class="ln" data-m="${k}" aria-label="Zu ${m} springen">${m.slice(0,3)}${h}</button>`}).join('');
+ const it=P.auto.map(a=>({...a,t:'a'}));ents().forEach(e=>{const s=un(e.from),z=un(e.to);if(z>=P.A&&s<=P.Z)it.push({s,e:z,t:e.kind,id:e.id,name:e.name})});it.sort((a,b)=>a.s-b.s);
+ $('list').innerHTML=it.map(x=>{const q=need(x.s,x.e),h=hol(x.s,x.e);if(x.t=='a')return`<li class="c"><div class="n"><b>${x.e-x.s+1}</b>Tage frei</div><div><h3>${span(x.s,x.e)}</h3><p>Urlaub nehmen: <b>${span(q.a,q.z)}</b> (${tg(q.c)})</p>${h.length?`<p class="mut">Nutzt ${names(h)}</p>`:''}</div><div class="row"><button class="b" data-fix="${x.s}" data-e="${x.e}">Übernehmen</button><button class="b" data-no="${x.s}" data-e="${x.e}">Passt nicht</button></div></li>`;
+  const r=P.runs.find(r=>r.s<=x.s&&r.e>=x.e)||x,nm=esc(x.name||(x.t=='u'?'Urlaub':x.t=='x'?'Kein Urlaub möglich':'Frei'));
+  return`<li class="c"><div class="n ${x.t=='u'?'m':'x'}"><b>${x.t=='u'?r.e-r.s+1:x.e-x.s+1}</b>${x.t=='x'?'gesperrt':'Tage frei'}</div><div><h3>${nm}: ${span(x.s,x.e)}</h3><p>${x.t=='u'?'Kostet '+tg(q.c)+(r.s<x.s||r.e>x.e?`, frei von ${span(r.s,r.e)}`:''):x.t=='x'?'Hier schlägt der Planer nichts vor.':'Kostet keinen Urlaubstag.'}</p></div><div class="row"><button class="b" data-ed="${x.id}">Ändern</button><button class="b" data-del="${x.id}">Löschen</button></div></li>`}).join('')||'<li class="c" style="display:block">Für dieses Jahr gibt es keinen Vorschlag.</li>';
+ $('left').textContent=P.left>0?`${tg(P.left)} bleiben übrig und können frei verteilt werden.`:'';
+ document.querySelectorAll('#st button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==S.style));
+ $('cal').innerHTML=MN.map((m,k)=>{const f=D(Y,k+1,1),L=days(k+1);let h=WD.map(w=>`<span>${w}</span>`).join('');for(let d=0;d<L;d++){const n=f+d,c=cls(n),t=P.H.get(n);h+=`<button data-n="${n}" class="${ed(n,c,d&&wd(n)?-1:n,wd(n)==6||d==L-1?n:-1)}${n==T?' t':''}${n==sel?' sel':''}"${d?'':` style="grid-column:${wd(n)+1}"`} aria-label="${dt(n)}${t?' '+t:''}${c=='a'?' Vorschlag':c=='m'?' Urlaub':''}">${d+1}</button>`}
+  const hs=[...P.H].filter(([n])=>n>=f&&n<f+L).sort((a,b)=>a[0]-b[0]);return`<div class="mo c" id="m${k}"><h3>${m}</h3><div class="g">${h}</div><ul class="hol">${hs.map(([n,t])=>`<li>${dt(n)} ${t}</li>`).join('')}</ul></div>`}).join('');
+ const v=(i,x)=>{if(document.activeElement!==$(i))$(i).value=x};v('s-land',S.land);v('s-days',S.days);v('s-carry',S.carry[Y]||0);v('s-res',S.res);v('s-xmas',S.xmas);$('cl').textContent='Resturlaub aus '+(Y-1);$('rl').hidden=!REG[S.land];$('rt').textContent=REG[S.land]||'';$('s-reg').checked=reg;
+ $('wd').innerHTML=WD.map((w,i)=>`<button type="button" class="b" data-w="${i}" aria-pressed="${!!S.wd[i]}">${w}</button>`).join('')}
+let edit=null;const val=()=>{const a=$('f-from').value,b=$('f-to').value;return a&&b?{a:un(a),b:un(b)}:null};
+function info(){const v=val();$('info').textContent=!v?'':v.b<v.a?'Der letzte Tag liegt vor dem ersten.':$('f-kind').value!='u'?'':U(v.a).getUTCFullYear()==Y?`${span(v.a,v.b)} kostet ${tg(need(v.a,v.b).c)}.`:''}
+const btn=()=>{$('et').textContent=edit?'Eintrag ändern':'Urlaub eintragen';$('save').textContent=edit?'Änderung speichern':'Eintragen und neu berechnen'};$('x').onclick=()=>$('entry').close();$('entry').onclick=e=>{if(e.target==$('entry'))$('entry').close()};
+$('form').oninput=info;$('f-from').onchange=()=>{const a=$('f-from').value;if(a&&(!$('f-to').value||$('f-to').value<a))$('f-to').value=a;info()};
+$('form').onsubmit=e=>{e.preventDefault();const v=val();if(!v||v.b<v.a)return info();if(v.b-v.a>366){$('info').textContent='Bitte höchstens ein Jahr eintragen.';return}
+ const o={from:$('f-from').value,to:$('f-to').value,kind:$('f-kind').value,name:$('f-name').value.trim()},id=edit||nid();edit=null;sel=null;Y=U(v.a).getUTCFullYear();put(id,o);$('form').reset();$('info').textContent='';btn();$('entry').close();show(1);toast('Gespeichert und neu berechnet.')};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab)show(d.tab);else if('new' in d){if(edit){edit=null;$('form').reset()}open()}
+ else if(d.m){show(2);$('m'+d.m).scrollIntoView()}
+ else if(d.s){S.style=d.s;sets()}
+ else if(d.w){S.wd[d.w]=S.wd[d.w]?0:1;sets()}
+ else if(d.fix||d.no){const id=nid(),s=+(d.fix||d.no),z=+d.e,q=need(s,z);put(id,d.fix?{from:iso(s),to:iso(z),kind:'u',name:''}:{from:iso(q.a),to:iso(q.z),kind:'x',name:''});toast(d.fix?'Fest übernommen.':'Zeitraum gesperrt, neu berechnet.',()=>del(id))}
+ else if(d.del){const o=E[d.del];del(d.del);if(edit==d.del){edit=null;btn()}toast('Gelöscht und neu berechnet.',()=>put(d.del,o))}
+ else if(d.ed){const o=E[d.ed];edit=d.ed;$('f-from').value=o.from;$('f-to').value=o.to;$('f-kind').value=o.kind;$('f-name').value=o.name||'';open()}
+ else if(d.n){const n=+d.n;if(sel===null){sel=n;edit=null;btn();toast('Erster Tag: '+dt(n)+' Jetzt den letzten Tag antippen.')}else{$('f-from').value=iso(Math.min(sel,n));$('f-to').value=iso(Math.max(sel,n));sel=null;open()}
+  document.querySelectorAll('.g .sel').forEach(x=>x.classList.remove('sel'));if(sel!==null)b.classList.add('sel')}});
+const go=k=>{Y=Math.min(2099,Math.max(2024,Y+k));sel=null;draw();info()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('s-land').innerHTML=Object.entries(LAND).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+const num=(i,m)=>Math.min(m,Math.max(0,Math.round((+$(i).value||0)*2)/2));
+$('s-land').onchange=()=>{S.land=$('s-land').value;S.reg=null;sets()};$('s-days').onchange=()=>{S.days=num('s-days',60);sets()};$('s-carry').onchange=()=>{S.carry={...S.carry,[Y]:num('s-carry',40)};sets()};$('s-res').onchange=()=>{S.res=num('s-res',30);sets()};$('s-xmas').onchange=()=>{S.xmas=+$('s-xmas').value;sets()};$('s-reg').onchange=()=>{S.reg=$('s-reg').checked;sets()};
+const txt=()=>`Urlaubsplan ${Y}\n`+[...P.auto.map(a=>({...a,l:'Vorschlag'})),...P.runs.map(r=>({...r,l:'Fest'}))].sort((a,b)=>a.s-b.s).map(r=>{const q=need(r.s,r.e);return`${span(r.s,r.e)}: ${r.e-r.s+1} Tage frei, ${tg(q.c)}${q.c?' ('+span(q.a,q.z)+')':''}, ${r.l}`}).join('\n');
+$('copy').onclick=()=>navigator.clipboard.writeText(txt()).then(()=>toast('Plan kopiert.'),()=>toast('Kopieren ist hier nicht möglich.'));
+(async()=>{let dl=null;try{dl=await window.claude?.use?.('downloads')}catch{}if(!dl){if(window.claude)return;dl={save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}}}$('ics').hidden=false;$('ics').onclick=async()=>{const f=n=>iso(n).replace(/-/g,''),st=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+ const ev=[...P.auto.map(a=>({...a,l:'Urlaub (Vorschlag)'})),...P.runs.map(r=>({...r,l:'Urlaub'}))].map(r=>{const q=need(r.s,r.e);return`BEGIN:VEVENT\r\nUID:${f(r.s)}-${f(r.e)}@urlaubsplaner\r\nDTSTAMP:${st}\r\nDTSTART;VALUE=DATE:${f(r.s)}\r\nDTEND;VALUE=DATE:${f(r.e+1)}\r\nSUMMARY:${r.l}\r\nDESCRIPTION:${tg(q.c)}\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\n`}).join('');
+ try{await dl.save({filename:`Urlaub-${Y}.ics`,data:`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Urlaubsplaner//DE\r\n${ev}END:VCALENDAR\r\n`})}catch{toast('Die Datei wurde nicht gespeichert.')}}})();
+const F=['f-from','f-to','f-kind','f-name'],start=d=>{if(d?.Y){Y=d.Y;edit=d.edit;F.forEach((i,k)=>$(i).value=d.f[k])}draw();btn();info();show(d?.tab||0)};
+window.claude?.hot?.snapshot?.(()=>({Y,tab,edit,f:F.map(i=>$(i).value)}));draw();
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.()</script></body></html>
