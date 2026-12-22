@@ -3,79 +3,61 @@
 <title>Mein Urlaubsplaner</title>
 <meta name="description" content="Urlaubstage automatisch auf Feiertage und Brückentage verteilen.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Urlaub"><meta name="theme-color" content="#8fe6e3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0c4650" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Urlaub"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
 <style>
-@font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#fff6e2,#08262b);--card:light-dark(#fff,#0f373d);--ink:light-dark(#06302f,#e8fbf8);--mut:light-dark(#4d6867,#a3cbc9);--sky:light-dark(#8fe6e3,#0c4650);--sky2:light-dark(#d8f7ee,#1c6a70);--sea:light-dark(#12b5b5,#0a6a70);--sea2:light-dark(#0a93a0,#07505a);--sand:light-dark(#ffe6ae,#8c7650);--sand2:light-dark(#fbd48a,#6d5b3d);--lane:light-dark(#d3f0ec,#1a5057);--line:light-dark(#efe2c6,#1f4d53);--sun:#ffd83d;--pink:light-dark(#d81b60,#ff5c93);--onpink:light-dark(#fff,#31000f);--btn:light-dark(#06302f,#e8fbf8);--onbtn:light-dark(#fff,#06302f)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#111113,#f5f5f7);--mut:light-dark(#66666b,#a1a1a8);--line:light-dark(#e3e3e8,#38383b);--fill:light-dark(#ececf1,#2c2c2f);--blue:light-dark(#0a66e0,#5aa5ff);--on:light-dark(#fff,#00172f);--tint:light-dark(#d5e6ff,#153a66);--ont:light-dark(#0a48a0,#cfe4ff);--red:light-dark(#c9252d,#ff7a75)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-h1,h2,h3,p{margin:0}h2{font-size:32px;line-height:1.1;font-weight:800}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h2{font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.5px}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.v{max-width:760px;margin:auto;padding:22px 16px}.v>h2{margin:4px 0 16px}
-.c{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px}
-.b{min-height:46px;padding:8px 18px;border:0;border-radius:23px;background:var(--lane);font-weight:500}.b.f{background:var(--btn);color:var(--onbtn)}.b.p{background:var(--pink);color:var(--onpink);font-weight:700}
-input:not([type=checkbox]),select{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--bg);-webkit-appearance:none;appearance:none}
-select{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2310908f' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center!important;padding-right:40px!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.v{max-width:640px;margin:auto;padding:14px 16px}.v>h2{margin:4px 0 18px}
+.c{background:var(--card);border-radius:20px;padding:18px;margin-bottom:16px}
+.b{min-height:46px;padding:8px 18px;border:0;border-radius:14px;background:var(--fill);color:var(--blue);font-weight:600}.b.p,.b.f{background:var(--blue);color:var(--on)}
+input:not([type=checkbox]),select{width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:12px;background:var(--fill);-webkit-appearance:none;appearance:none}
+select{background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%230a7aff' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center!important;padding-right:40px!important}
 label{display:block;font-size:14px;font-weight:500}label>input:not([type=checkbox]),label>select{margin-top:5px;font-size:16px;font-weight:400}
 .mut{color:var(--mut);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#bar{position:sticky;top:0;z-index:2;background:var(--sky);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}#bar div{max-width:728px;margin:auto;display:flex;justify-content:space-between;align-items:center}#bar b{font-size:22px;font-weight:800}#bar button{width:46px;height:46px;border:0;border-radius:50%;background:var(--card);font-size:26px;line-height:1}
+#bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px}#bar div{max-width:608px;margin:auto;display:flex;justify-content:space-between;align-items:center}#bar b{font-size:17px;font-weight:600}#bar button{width:44px;height:44px;border:0;background:none;color:var(--blue);font-size:32px;line-height:1}
 </style>
 <div id="bar"><div><button id="prev" aria-label="Vorheriges Jahr">‹</button><b id="year"></b><button id="next" aria-label="Nächstes Jahr">›</button></div></div>
 <style>
-#hero{position:relative;background:var(--sky);height:372px;overflow:hidden}#hero svg{position:absolute;inset:0;width:100%;height:100%}
-#hero div{position:relative;max-width:760px;margin:auto;padding:6px 20px}#head{font-size:30px;line-height:1;font-weight:800}#head b{display:block;font-size:104px;line-height:.95;letter-spacing:-4px;font-weight:900}#head span{display:block;font-size:17px;font-weight:500;margin-top:8px}
-#t0 .v{padding-top:0;margin-top:-34px;position:relative}
-#go{display:flex;justify-content:space-between;align-items:center;gap:14px}#go b{display:block;font-size:20px;line-height:1.25}#cd{flex:none;min-width:84px;text-align:center;background:var(--sun);color:#06302f;border-radius:18px;padding:10px;font-size:13px;line-height:1.2}#cd b{font-size:32px;line-height:1;font-weight:800}
-.ln{display:grid;grid-template-columns:38px repeat(31,1fr);align-items:center;width:100%;height:26px;border:0;background:none;padding:0;text-align:left;font-size:13px;font-weight:500}
-.ln i{height:16px}.ln .we{background:var(--lane)}.ln .h{background:var(--ink)}.ln .a{background:var(--sun)}.ln .m{background:var(--pink)}.ln .l{border-radius:8px 0 0 8px}.ln .r{border-radius:0 8px 8px 0}.ln .l.r{border-radius:8px}
-.key{gap:4px 16px;margin-top:12px;font-size:14px}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:5px}
+#head{text-align:center;font-size:20px;line-height:1.2;font-weight:600;padding:22px 0 30px}#head b{display:block;font-size:112px;line-height:1;letter-spacing:-5px;font-weight:700}#head span{display:block;font-size:16px;font-weight:400;color:var(--mut);margin-top:4px}
+#go{display:flex;justify-content:space-between;align-items:center;gap:14px}#go b{display:block;font-size:20px;line-height:1.3;font-weight:600}#cd{flex:none;text-align:center;font-size:13px;line-height:1.2;color:var(--mut)}#cd b{font-size:34px;line-height:1.1;color:var(--blue)}
+.ln{display:grid;grid-template-columns:40px repeat(31,1fr);align-items:center;width:100%;height:24px;border:0;background:none;padding:0;text-align:left;font-size:13px;color:var(--mut)}
+.ln i{height:8px;background:var(--fill)}.ln .a{height:12px;background:light-dark(#8dbcfb,#3a6ca8)}.ln .m{height:12px;background:var(--blue)}.ln .l{border-radius:6px 0 0 6px}.ln .r{border-radius:0 6px 6px 0}.ln .l.r{border-radius:6px}
+.key{gap:4px 18px;margin-top:12px;font-size:14px;color:var(--mut)}.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:4px;background:var(--blue)}.key .s{background:light-dark(#8dbcfb,#3a6ca8)}
 </style>
-<main id="t0"><div id="hero">
-<svg viewBox="0 0 390 372" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea2)"/><stop offset="1" stop-color="var(--sea)"/></linearGradient><clipPath id="cp"><path d="M214 205C222 146 270 118 316 130C358 141 382 178 378 222Q356 205 337 216Q318 200 296 211Q275 196 254 208Q234 194 214 205Z"/></clipPath></defs>
-<path fill="url(#gs)" d="M-600 0H990V220H-600Z"/><circle cx="318" cy="66" r="36" fill="#ffd83d"/>
-<path fill="url(#gw)" d="M-600 196H990V330H-600Z"/>
-<g fill="none" stroke="var(--sky2)" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M24 216q12-7 24 0t24 0M128 226q10-6 20 0t20 0M52 240q9-5 18 0t18 0"/></g>
-<g><path d="M96 208L98 168Q124 182 126 204Z" fill="var(--card)"/><path d="M92 207L93 176Q78 190 74 205Z" fill="var(--pink)"/><path d="M66 210H134Q128 222 114 222H84Q71 221 66 210Z" fill="var(--ink)"/></g>
-<path fill="var(--sky2)" d="M-600 262Q-300 270 0 268Q80 262 150 272T300 254T990 246V300H-600Z"/>
-<path fill="var(--sand)" d="M-600 272Q-300 280 0 278Q80 272 150 282T300 264T990 256V372H-600Z"/>
-<path fill="var(--sand2)" d="M-600 340Q-100 322 120 334T990 316V372H-600Z"/>
-<ellipse cx="262" cy="322" rx="92" ry="11" fill="var(--sand2)"/>
-<path d="M298 166L278 318" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
-<g clip-path="url(#cp)"><path fill="#fff" d="M200 100H390V240H200Z"/><path fill="#ff3d7a" d="M304 126C262 130 226 160 210 210L254 214Q268 160 304 126ZM304 126Q290 168 296 216L337 220Q334 160 304 126ZM304 126C350 134 380 170 382 230L372 226Q352 156 304 126Z"/><path fill="#06302f" opacity=".13" d="M214 214Q300 176 384 226V240H200Z"/></g>
-<circle cx="305" cy="126" r="5" fill="var(--ink)"/>
-<path d="M150 318L232 306L250 326L160 340Z" fill="#ffd83d"/><path d="M166 315.600L178 337.200M184 313L197 334.300M202 310.400L216 331.400" stroke="#fff" stroke-width="5"/>
-<g transform="translate(118 312)"><circle r="17" fill="#fff"/><path d="M0 0L-17 -2A17 17 0 0 1 -6 -16ZM0 0L8 -15A17 17 0 0 1 17 1ZM0 0L10 14A17 17 0 0 1 -8 15Z" fill="#ff3d7a"/><path d="M15 -8A17 17 0 0 1 -12 12Q8 12 15 -8" fill="#06302f" opacity=".13"/></g>
-</svg><div><h1 id="head"></h1></div></div>
-<div class="v"><div class="c" id="go"><div><span class="mut" id="nl"></span><b id="nt"></b><span class="mut" id="ns"></span></div><div id="cd"></div></div>
-<div class="c"><p id="sub"></p><button class="b p" id="cta" data-new style="margin-top:12px;width:100%">Sommerurlaub eintragen</button></div>
-<div class="c"><h3 style="font-size:20px;margin-bottom:8px">Dein Jahr</h3><div id="lanes"></div>
-<div class="row key"><span><i style="background:var(--pink)"></i>Fest eingetragen</span><span><i style="background:var(--sun)"></i>Vorschlag</span><span><i style="background:var(--ink)"></i>Feiertag</span><span><i style="background:var(--lane)"></i>Wochenende</span></div></div></div></main>
+<main id="t0" class="v"><h1 id="head"></h1>
+<div class="c" id="go"><div><span class="mut" id="nl"></span><b id="nt"></b><span class="mut" id="ns"></span></div><div id="cd"></div></div>
+<button class="b p" id="cta" data-new style="width:100%;min-height:52px"></button><p id="sub" class="mut" style="text-align:center;margin:10px 12px 22px"></p>
+<div class="c"><div id="lanes"></div><div class="row key"><span><i></i>Fest eingetragen</span><span><i class="s"></i>Vorschlag</span></div></div></main>
 <style>
-#st{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:23px;margin-bottom:14px}#st button{min-height:46px;border:0;background:none;border-radius:23px;font-weight:500}#st [aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
-#list{list-style:none;margin:0;padding:0}#list li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px 16px}
-.n{align-self:start;text-align:center;border-radius:18px;padding:10px 4px;background:var(--sun);color:#06302f;font-size:13px;line-height:1.2}.n b{display:block;font-size:34px;line-height:1.05;font-weight:800}.n.m{background:var(--pink);color:var(--onpink)}.n.x{background:var(--lane);color:var(--ink)}
-#list h3{font-size:18px;line-height:1.3}#list .row{margin-top:10px;grid-column:1/-1}#list .b{flex:1}
+#st{display:grid;grid-template-columns:repeat(3,1fr);background:var(--fill);border-radius:14px;padding:3px;margin-bottom:18px}#st button{min-height:42px;border:0;background:none;border-radius:11px;font-weight:500}#st [aria-pressed=true]{background:var(--card);font-weight:600}
+#list{list-style:none;margin:0;padding:0 16px;background:var(--card);border-radius:20px}#list li+li{border-top:1px solid var(--line)}#list li{padding:14px 0}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:56px minmax(0,1fr) 12px;gap:14px;align-items:center}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}[open]>summary::after{transform:rotate(-135deg)}
+.n{width:56px;height:56px;border-radius:14px;background:var(--tint);color:var(--ont);display:grid;align-content:center;text-align:center;font-size:13px;line-height:1.1}.n b{font-size:24px;line-height:1;font-weight:700}.n.m{background:var(--blue);color:var(--on)}.n.x{background:var(--fill);color:var(--ink)}
+#list h3{font-size:17px;line-height:1.3;font-weight:600}#list p{font-size:15px;color:var(--mut)}#list p b{font-weight:600;color:var(--ink)}#list details>p{margin-top:12px}#list .row{margin-top:12px}#list .b{flex:1}
+#left:not(:empty){margin-top:12px}
 </style>
 <main id="t1" class="v" hidden><h2>So nimmst du frei</h2>
 <div id="st" role="group" aria-label="Planungsart"><button data-s="kurz">Kurze</button><button data-s="mix">Ausgewogen</button><button data-s="lang">Lange</button></div>
 <ol id="list"></ol><p class="mut" id="left"></p>
-<div class="row" style="margin-top:14px"><button class="b f" id="ics" hidden>In Handy-Kalender</button><button class="b" id="copy">Plan kopieren</button></div></main>
+<p class="mut" style="margin:12px 4px 18px">Tippe auf einen Zeitraum, um ihn zu übernehmen oder zu ändern.</p><div class="row"><button class="b p" id="ics" style="flex:1" hidden>Kalenderdatei</button><button class="b" id="copy" style="flex:1;background:var(--card)">Kopieren</button></div></main>
 <style>
-#cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.mo{scroll-margin-top:80px;margin:0;padding:16px 12px}.mo h3{font-size:20px;margin:0 6px 6px}
+#cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}.mo{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px));margin:0;padding:16px 12px}.mo h3{font-size:20px;font-weight:700;margin:0 8px 6px}
 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px}.g span{text-align:center;font-size:13px;color:var(--mut)}
-.g button{height:44px;border:0;background:none;padding:0}.g .we{color:var(--mut)}.g .h{background:var(--ink);color:var(--card);font-weight:700;border-radius:14px}.g .a{background:var(--sun);color:#06302f;font-weight:700}.g .m{background:var(--pink);color:var(--onpink);font-weight:700}.g .l{border-radius:14px 0 0 14px}.g .r{border-radius:0 14px 14px 0}.g .l.r{border-radius:14px}.g .x{text-decoration:line-through;color:var(--mut)}.g .t{box-shadow:inset 0 0 0 2px var(--ink);border-radius:14px}.g .sel{outline:3px solid var(--ink);outline-offset:-3px;border-radius:14px}
-.hol{list-style:none;padding:0;margin:8px 6px 0;font-size:14px;color:var(--mut)}
+.g button{height:44px;border:0;background:none;padding:0}.g .we{color:var(--mut)}.g .h{color:var(--red);font-weight:700}.g .a{background:var(--tint);color:var(--ont);font-weight:600}.g .m{background:var(--blue);color:var(--on);font-weight:600}.g .l{border-radius:22px 0 0 22px}.g .r{border-radius:0 22px 22px 0}.g .l.r{border-radius:22px}.g .x{text-decoration:line-through;color:var(--mut)}.g .t{box-shadow:inset 0 0 0 2px var(--red);border-radius:22px}.g .sel{outline:3px solid var(--blue);outline-offset:-3px;border-radius:22px}
+.hol{list-style:none;padding:0;margin:6px 8px 0;font-size:14px;color:var(--red)}
 </style>
 <main id="t2" class="v" hidden><h2>Kalender</h2><p class="mut" style="margin-bottom:14px">Tippe auf den ersten und dann auf den letzten Tag, um einen Zeitraum einzutragen.</p><div id="cal"></div></main>
 <style>
-#set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}#wd{display:flex;gap:5px;margin-top:5px}#wd button{flex:1;padding:0;border-radius:14px}#wd [aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
-.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;flex:none}
+#set{display:grid;gap:16px}#wd{display:flex;gap:5px;margin-top:5px}#wd button{flex:1;padding:0;border-radius:12px;color:var(--mut)}#wd [aria-pressed=true]{background:var(--blue);color:var(--on)}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;flex:none;accent-color:var(--blue)}
 </style>
 <main id="t3" class="v" hidden><h2>Einstellungen</h2><div id="set" class="c">
 <label>Bundesland<select id="s-land"></select></label>
@@ -87,15 +69,15 @@ label{display:block;font-size:14px;font-weight:500}label>input:not([type=checkbo
 <label class="ck" id="rl"><input type="checkbox" id="s-reg"><span id="rt"></span></label></div>
 <p class="mut" id="store">Einträge werden gespeichert.</p></main>
 <style>
-nav{position:fixed;z-index:3;left:0;right:0;bottom:0;background:var(--card);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgb(6 48 47/.12)}nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
-nav button{border:0;background:none;min-height:56px;padding:4px 0;font-size:13px;font-weight:500;color:var(--mut)}nav svg{display:block;margin:0 auto 2px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:var(--pink);font-weight:700}
-nav .plus{width:60px;height:60px;margin:-26px auto 0;border-radius:50%;background:var(--pink);color:var(--onpink);padding:0}nav .plus svg{margin:auto;width:30px;height:30px;stroke-width:2.6}
-dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0}dialog::backdrop{background:rgb(3 30 32/.6)}dialog>div{padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px))}dialog[open]{animation:up .25s ease-out}@keyframes up{from{transform:translateY(60%)}}@media(min-width:700px){dialog{margin:auto;border-radius:28px}}
+nav{border-top:1px solid var(--line);position:fixed;z-index:3;left:0;right:0;bottom:0;background:var(--card);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+nav button{border:0;background:none;min-height:56px;padding:4px 0;font-size:13px;font-weight:500;color:var(--mut)}nav svg{display:block;margin:0 auto 2px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:var(--blue);font-weight:600}
+nav .plus{width:48px;height:48px;min-height:0;margin:auto;border-radius:50%;background:var(--blue);color:var(--on);padding:0}nav .plus svg{margin:auto;width:26px;height:26px;stroke-width:2.6}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0}dialog::backdrop{background:rgb(0 0 0/.45)}dialog>div{padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px))}dialog[open]{animation:up .25s ease-out}@keyframes up{from{transform:translateY(60%)}}@media(min-width:700px){dialog{margin:auto;border-radius:28px}}
 #form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}#form .w{grid-column:1/-1}#info{min-height:24px;font-weight:500}
-#toast{position:fixed;z-index:4;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;padding:8px 12px 8px 20px;border-radius:22px;background:var(--btn);color:var(--onbtn);display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}#toast button{border:0;background:none;font-weight:700;min-height:44px;text-decoration:underline}
+#toast{position:fixed;z-index:4;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;padding:8px 12px 8px 20px;border-radius:16px;background:var(--ink);color:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}#toast button{border:0;background:none;font-weight:700;min-height:44px;text-decoration:underline}
 </style>
 <nav aria-label="Ansichten"><div>
-<button data-tab="0"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 18 0ZM12 2v17a2.500 2.500 0 0 0 5 0"/></svg>Start</button>
+<button data-tab="0"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Start</button>
 <button data-tab="1"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>Plan</button>
 <button class="plus" data-new aria-label="Urlaub eintragen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <button data-tab="2"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5"/></svg>Kalender</button>
@@ -174,15 +156,15 @@ function draw(){
  const T=now(),reg=S.reg??S.land=='BY';P=plan(Y,{...S,reg},ents(),T);
  const free=[...P.runs,...P.auto].reduce((s,r)=>s+r.e-r.s+1,0),pland=P.used+P.auto.reduce((s,a)=>s+a.c,0);
  $('year').textContent=Y;$('head').innerHTML=`<b>${free}</b>Tage frei<span>aus ${hf(pland)} Urlaubstag${pland==2?'':'en'}</span>`;
- const nx=[...P.runs,...P.auto.map(a=>({...a,v:1}))].filter(r=>r.e>=T).sort((a,b)=>a.s-b.s)[0];$('go').hidden=!nx;if(nx){const w=nx.s-T;$('nl').textContent=nx.v?'Nächster freier Block (Vorschlag)':'Nächster Urlaub';$('nt').textContent=span(nx.s,nx.e);$('ns').textContent=(nx.e-nx.s+1)+' Tage frei';$('cd').innerHTML=w>0?`noch<b>${w}</b>${w==1?'Tag':'Tage'}`:'<b>Jetzt</b>frei'}
+ const nx=[...P.runs,...P.auto.map(a=>({...a,v:1}))].filter(r=>r.e>=T).sort((a,b)=>a.s-b.s)[0];$('go').hidden=!nx;if(nx){const w=nx.s-T;$('nl').textContent=nx.v?'Als Nächstes frei (Vorschlag)':'Als Nächstes frei';$('nt').textContent=span(nx.s,nx.e);$('ns').textContent=(nx.e-nx.s+1)+' Tage frei';$('cd').innerHTML=w>0?`noch<b>${w}</b>${w==1?'Tag':'Tage'}`:'<b>Jetzt</b>frei'}
 
- $('sub').textContent=P.rest<0?`Achtung: Du hast ${tg(-P.rest)} mehr eingetragen, als du hast.`:P.res?`${tg(P.res)} sind noch für deinen Sommerurlaub reserviert. Trag ihn ein, dann wird alles neu berechnet.`:'Dein eingetragener Urlaub ist eingerechnet, der Rest liegt auf den besten Tagen.';
+ $('sub').textContent=P.rest<0?`Achtung: Du hast ${tg(-P.rest)} mehr eingetragen, als du hast.`:P.res?`${tg(P.res)} sind noch für den Sommer reserviert.`:'';
  $('cta').textContent=P.res?'Sommerurlaub eintragen':'Weiteren Urlaub eintragen';
  $('lanes').innerHTML=MN.map((m,k)=>{const f=D(Y,k+1,1);let h='';for(let d=0;d<days(k+1);d++)h+=`<i class="${ed(f+d,cls(f+d),f,f+days(k+1)-1)}"></i>`;return`<button class="ln" data-m="${k}" aria-label="Zu ${m} springen">${m.slice(0,3)}${h}</button>`}).join('');
  const it=P.auto.map(a=>({...a,t:'a'}));ents().forEach(e=>{const s=un(e.from),z=un(e.to);if(z>=P.A&&s<=P.Z)it.push({s,e:z,t:e.kind,id:e.id,name:e.name})});it.sort((a,b)=>a.s-b.s);
- $('list').innerHTML=it.map(x=>{const q=need(x.s,x.e),h=hol(x.s,x.e);if(x.t=='a')return`<li class="c"><div class="n"><b>${x.e-x.s+1}</b>Tage frei</div><div><h3>${span(x.s,x.e)}</h3><p>Urlaub nehmen: <b>${span(q.a,q.z)}</b> (${tg(q.c)})</p>${h.length?`<p class="mut">Nutzt ${names(h)}</p>`:''}</div><div class="row"><button class="b" data-fix="${x.s}" data-e="${x.e}">Übernehmen</button><button class="b" data-no="${x.s}" data-e="${x.e}">Passt nicht</button></div></li>`;
+ $('list').innerHTML=it.map(x=>{const q=need(x.s,x.e),h=hol(x.s,x.e);if(x.t=='a')return`<li><details><summary><div class="n"><b>${x.e-x.s+1}</b>Tage</div><div><h3>${span(x.s,x.e)}</h3><p>Nimm <b>${span(q.a,q.z)}</b> (${tg(q.c)})</p></div></summary>${h.length?`<p>Nutzt ${names(h)}.</p>`:''}<div class="row"><button class="b" data-fix="${x.s}" data-e="${x.e}">Übernehmen</button><button class="b" data-no="${x.s}" data-e="${x.e}">Passt nicht</button></div></details></li>`;
   const r=P.runs.find(r=>r.s<=x.s&&r.e>=x.e)||x,nm=esc(x.name||(x.t=='u'?'Urlaub':x.t=='x'?'Kein Urlaub möglich':'Frei'));
-  return`<li class="c"><div class="n ${x.t=='u'?'m':'x'}"><b>${x.t=='u'?r.e-r.s+1:x.e-x.s+1}</b>${x.t=='x'?'gesperrt':'Tage frei'}</div><div><h3>${nm}: ${span(x.s,x.e)}</h3><p>${x.t=='u'?'Kostet '+tg(q.c)+(r.s<x.s||r.e>x.e?`, frei von ${span(r.s,r.e)}`:''):x.t=='x'?'Hier schlägt der Planer nichts vor.':'Kostet keinen Urlaubstag.'}</p></div><div class="row"><button class="b" data-ed="${x.id}">Ändern</button><button class="b" data-del="${x.id}">Löschen</button></div></li>`}).join('')||'<li class="c" style="display:block">Für dieses Jahr gibt es keinen Vorschlag.</li>';
+  return`<li><details><summary><div class="n ${x.t=='u'?'m':'x'}"><b>${x.t=='u'?r.e-r.s+1:x.e-x.s+1}</b>${x.t=='x'?'Tage':'Tage'}</div><div><h3>${nm}: ${span(x.s,x.e)}</h3><p>${x.t=='u'?'Kostet '+tg(q.c)+(r.s<x.s||r.e>x.e?`, frei von ${span(r.s,r.e)}`:''):x.t=='x'?'Hier schlägt der Planer nichts vor.':'Kostet keinen Urlaubstag.'}</p></div></summary><div class="row"><button class="b" data-ed="${x.id}">Ändern</button><button class="b" data-del="${x.id}">Löschen</button></div></details></li>`}).join('')||'<li>Für dieses Jahr gibt es keinen Vorschlag.</li>';
  $('left').textContent=P.left>0?`${tg(P.left)} bleiben übrig und können frei verteilt werden.`:'';
  document.querySelectorAll('#st button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==S.style));
  $('cal').innerHTML=MN.map((m,k)=>{const f=D(Y,k+1,1),L=days(k+1);let h=WD.map(w=>`<span>${w}</span>`).join('');for(let d=0;d<L;d++){const n=f+d,c=cls(n),t=P.H.get(n);h+=`<button data-n="${n}" class="${ed(n,c,d&&wd(n)?-1:n,wd(n)==6||d==L-1?n:-1)}${n==T?' t':''}${n==sel?' sel':''}"${d?'':` style="grid-column:${wd(n)+1}"`} aria-label="${dt(n)}${t?' '+t:''}${c=='a'?' Vorschlag':c=='m'?' Urlaub':''}">${d+1}</button>`}
