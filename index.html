@@ -147,7 +147,7 @@ function plan(y,S,E,today){
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),now=()=>{const t=new Date;return D(t.getFullYear(),t.getMonth()+1,t.getDate())};
 const hf=n=>(n/2).toLocaleString('de-DE'),tg=n=>hf(n)+(n==2?' Urlaubstag':' Urlaubstage'),dt=(n,w=1)=>(w?WD[wd(n)]+' ':'')+U(n).getUTCDate()+'.'+(U(n).getUTCMonth()+1)+'.',span=(a,b)=>a==b?dt(a):dt(a)+' bis '+dt(b);
-const DEF={land:'NW',days:30,carry:{},res:10,xmas:2,wd:[1,1,1,1,1,0,0],style:'mix',reg:null},KEY='urlaubsplaner1';
+const DEF={land:'NI',days:30,carry:{},res:10,xmas:2,wd:[1,1,1,1,1,0,0],style:'mix',reg:null},KEY='urlaubsplaner1';
 let S={...DEF},E={},P,Y=new Date().getFullYear()+(new Date().getMonth()>8?1:0),sel=null,db=null;
 try{const c=JSON.parse(localStorage[KEY]);S={...DEF,...c.S};E=c.E||{}}catch{}
 const cache=()=>{try{localStorage[KEY]=JSON.stringify({S,E})}catch{}};
